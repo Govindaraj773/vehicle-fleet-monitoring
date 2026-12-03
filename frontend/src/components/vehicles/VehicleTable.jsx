@@ -3,6 +3,10 @@ import {
   Box,
   Button,
   Chip,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
   Paper,
   Stack,
   Table,
@@ -13,11 +17,86 @@ import {
   TableRow,
   TextField,
   Typography,
+  MenuItem,
+  Select,
+  InputLabel,
+  FormControl,
 } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { useState } from "react";
 
-const VehicleTable = ({ vehicles }) => {
+const VehicleTable = ({ vehicles, drivers = [], onVehicleAdded }) => {
   const navigate = useNavigate();
+  const [openAddVehicle, setOpenAddVehicle] = useState(false);
+
+  // check if vehicle has assigned driver, if yes then filter out that driver from available drivers list
+  const assignedDriverIds = new Set(
+    vehicles.map((vehicle) => Number(vehicle.driver_id)).filter(Boolean),
+  );
+
+  const availableDrivers = drivers.filter(
+    (driver) =>
+      ["available", "active"].includes((driver.status || "").toLowerCase()) &&
+      !assignedDriverIds.has(Number(driver.id)),
+  );
+  const [vehicleForm, setVehicleForm] = useState({
+    vehicle_number: "",
+    vehicle_type: "",
+    manufacturer: "",
+    model: "",
+    year: "",
+    driver_id: "",
+    speed_limit: 80,
+  });
+
+  const handleVehicleInputChange = (event) => {
+    const { name, value } = event.target;
+
+    setVehicleForm((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  // add vehicle form submission handler
+  const handleAddVehicle = async () => {
+    // console.log("Vehicle Form Data:", vehicleForm)
+    try {
+      const token = localStorage.getItem("token");
+
+      const payload = {
+        ...vehicleForm,
+        year: vehicleForm.year === "" ? null : Number(vehicleForm.year),
+        driver_id:
+          vehicleForm.driver_id === "" ? null : Number(vehicleForm.driver_id),
+        speed_limit: Number(vehicleForm.speed_limit),
+      };
+
+      const response = await fetch("http://localhost:5000/api/vehicles", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to add vehicle");
+      }
+
+      alert("Vehicle added successfully!");
+
+      await onVehicleAdded?.();
+
+      setOpenAddVehicle(false);
+    } catch (error) {
+      // console.log("Vehicle Form Data:", vehicleForm);
+      alert(error.message);
+    }
+  };
   return (
     <Box
       sx={{
@@ -29,8 +108,10 @@ const VehicleTable = ({ vehicles }) => {
       <Box
         sx={{
           display: "flex",
-          justifyContent: "left",
+          justifyContent: "space-between",
           alignItems: "center",
+          flexWrap: "wrap",
+          gap: 2,
           mb: 3,
         }}
       >
@@ -51,10 +132,120 @@ const VehicleTable = ({ vehicles }) => {
         >
           Back to Dashboard
         </Button>
-        <Typography sx={{ paddingLeft: 30, color: "black", fontSize: 30 }}>
+        <Typography sx={{ color: "black", fontSize: 30, fontWeight: 600 }}>
           Vehicle List
         </Typography>
+        <Button
+          variant="contained"
+          onClick={() => setOpenAddVehicle(true)}
+          sx={{ textTransform: "none" }}
+        >
+          Add Vehicle
+        </Button>
       </Box>
+
+      <Dialog
+        open={openAddVehicle}
+        onClose={() => setOpenAddVehicle(false)}
+        fullWidth
+        maxWidth="sm"
+      >
+        <DialogTitle>Add New Vehicle</DialogTitle>
+
+        <DialogContent>
+          <Stack spacing={2} sx={{ mt: 1 }}>
+            <TextField
+              label="Vehicle Number"
+              name="vehicle_number"
+              value={vehicleForm.vehicle_number}
+              onChange={handleVehicleInputChange}
+              fullWidth
+              required
+              placeholder="e.g. KA01AB1234"
+            />
+
+            <TextField
+              label="Vehicle Type"
+              name="vehicle_type"
+              value={vehicleForm.vehicle_type}
+              onChange={handleVehicleInputChange}
+              fullWidth
+              required
+              placeholder="e.g. Truck, Bus, Van"
+            />
+
+            <TextField
+              label="Manufacturer"
+              name="manufacturer"
+              value={vehicleForm.manufacturer}
+              onChange={handleVehicleInputChange}
+              fullWidth
+              placeholder="e.g. Tata, Ashok Leyland"
+            />
+
+            <TextField
+              label="Model"
+              name="model"
+              value={vehicleForm.model}
+              onChange={handleVehicleInputChange}
+              fullWidth
+              placeholder="e.g. Prima 2024"
+            />
+            <TextField
+              label="Manufacturing Year"
+              name="year"
+              type="number"
+              value={vehicleForm.year}
+              onChange={handleVehicleInputChange}
+              fullWidth
+              placeholder="e.g. 2024"
+              inputProps={{ min: 1990, max: new Date().getFullYear() }}
+            />
+            {/* <TextField
+              label="Speed Limit (km/h)"
+              name="speed_limit"
+              type="number"
+              value={vehicleForm.speed_limit}
+              onChange={handleVehicleInputChange}
+              fullWidth
+              required
+              inputProps={{ min: 1, max: 200 }}
+            /> */}
+
+            <FormControl fullWidth>
+              <InputLabel id="driver-select-label">Assign Driver</InputLabel>
+
+              <Select
+                labelId="driver-select-label"
+                name="driver_id"
+                value={vehicleForm.driver_id}
+                label="Assign Driver"
+                onChange={handleVehicleInputChange}
+              >
+                <MenuItem value="">
+                  <em>Unassigned</em>
+                </MenuItem>
+
+                {availableDrivers.map((driver) => (
+                  <MenuItem key={driver.id} value={driver.id}>
+                    {driver.name} (ID: {driver.id})
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </Stack>
+        </DialogContent>
+
+        <DialogActions sx={{ p: 2 }}>
+          <Button onClick={() => setOpenAddVehicle(false)} color="inherit">
+            Cancel
+          </Button>
+
+          <Button variant="contained" onClick={handleAddVehicle}>
+            Add Vehicle
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       <Box>
         <TableContainer

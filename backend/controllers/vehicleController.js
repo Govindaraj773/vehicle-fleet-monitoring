@@ -10,6 +10,7 @@ const createVehicle = async (req, res) => {
       model,
       year,
       driver_id,
+      speed_limit,
       status,
     } = req.body;
 
@@ -31,18 +32,20 @@ const createVehicle = async (req, res) => {
         model,
         year,
         driver_id,
+        speed_limit,
         status
       )
-      VALUES ($1, $2, $3, $4, $5, $6, $7)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
       RETURNING *`,
       [
         vehicleNumber,
         vehicleType,
-        manufacturer,
-        model,
-        year === "" ? null : year,
-        driver_id === "" ? null : driver_id,
-        status,
+        manufacturer || null,
+        model || null,
+        year === "" || year == null ? null : year,
+        driver_id === "" || driver_id == null ? null : driver_id,
+        speed_limit === "" || speed_limit == null ? 80 : speed_limit,
+        status || "offline",
       ],
     );
 
