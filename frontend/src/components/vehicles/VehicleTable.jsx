@@ -29,6 +29,7 @@ const VehicleTable = ({ vehicles, drivers = [], onVehicleAdded }) => {
   const navigate = useNavigate();
   const [openAddVehicle, setOpenAddVehicle] = useState(false);
   const [searchVehicle, setSearchVehicle] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
 
   // check if vehicle has assigned driver, if yes then filter out that driver from available drivers list
   const assignedDriverIds = new Set(
@@ -45,12 +46,17 @@ const VehicleTable = ({ vehicles, drivers = [], onVehicleAdded }) => {
   const filteredVehicles = vehicles.filter((vehicle) => {
     const search = searchVehicle.toLowerCase().trim();
 
-    return (
+    const matchesSearch =
       (vehicle.vehicle_number || "").toLowerCase().includes(search) ||
       (vehicle.manufacturer || "").toLowerCase().includes(search) ||
       (vehicle.model || "").toLowerCase().includes(search) ||
-      (vehicle.vehicle_type || "").toLowerCase().includes(search)
-    );
+      (vehicle.vehicle_type || "").toLowerCase().includes(search);
+
+    const matchesStatus =
+      statusFilter === "all" ||
+      (vehicle.status || "").toLowerCase() === statusFilter;
+
+    return matchesSearch && matchesStatus;
   });
 
   const [vehicleForm, setVehicleForm] = useState({
@@ -156,6 +162,22 @@ const VehicleTable = ({ vehicles, drivers = [], onVehicleAdded }) => {
             backgroundColor: "#fff",
           }}
         />
+        <FormControl size="small" sx={{ width: 180, backgroundColor: "#fff" }}>
+          <InputLabel id="vehicle-status-label">Status</InputLabel>
+
+          <Select
+            labelId="vehicle-status-label"
+            value={statusFilter}
+            label="Status"
+            onChange={(e) => setStatusFilter(e.target.value)}
+          >
+            <MenuItem value="all">All Statuses</MenuItem>
+            <MenuItem value="active">Active</MenuItem>
+            <MenuItem value="offline">Offline</MenuItem>
+            <MenuItem value="inactive">Inactive</MenuItem>
+          </Select>
+        </FormControl>
+        ;
         <Typography sx={{ color: "black", fontSize: 30, fontWeight: 600 }}>
           Vehicle List
         </Typography>
