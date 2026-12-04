@@ -28,6 +28,7 @@ import { useState } from "react";
 const VehicleTable = ({ vehicles, drivers = [], onVehicleAdded }) => {
   const navigate = useNavigate();
   const [openAddVehicle, setOpenAddVehicle] = useState(false);
+  const [searchVehicle, setSearchVehicle] = useState("");
 
   // check if vehicle has assigned driver, if yes then filter out that driver from available drivers list
   const assignedDriverIds = new Set(
@@ -39,6 +40,19 @@ const VehicleTable = ({ vehicles, drivers = [], onVehicleAdded }) => {
       ["available", "active"].includes((driver.status || "").toLowerCase()) &&
       !assignedDriverIds.has(Number(driver.id)),
   );
+
+  // filter vehicles based on search term
+  const filteredVehicles = vehicles.filter((vehicle) => {
+    const search = searchVehicle.toLowerCase().trim();
+
+    return (
+      (vehicle.vehicle_number || "").toLowerCase().includes(search) ||
+      (vehicle.manufacturer || "").toLowerCase().includes(search) ||
+      (vehicle.model || "").toLowerCase().includes(search) ||
+      (vehicle.vehicle_type || "").toLowerCase().includes(search)
+    );
+  });
+
   const [vehicleForm, setVehicleForm] = useState({
     vehicle_number: "",
     vehicle_type: "",
@@ -130,8 +144,18 @@ const VehicleTable = ({ vehicles, drivers = [], onVehicleAdded }) => {
             },
           }}
         >
-          Back to Dashboard
+          Back
         </Button>
+        <TextField
+          size="small"
+          placeholder="Search Vehicle..."
+          value={searchVehicle}
+          onChange={(e) => setSearchVehicle(e.target.value)}
+          sx={{
+            width: 280,
+            backgroundColor: "#fff",
+          }}
+        />
         <Typography sx={{ color: "black", fontSize: 30, fontWeight: 600 }}>
           Vehicle List
         </Typography>
@@ -304,7 +328,7 @@ const VehicleTable = ({ vehicles, drivers = [], onVehicleAdded }) => {
               </TableRow>
             </TableHead>
             <TableBody>
-              {vehicles.length === 0 ? (
+              {filteredVehicles.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={6} align="center">
                     <Box sx={{ py: 4 }}>
@@ -315,7 +339,7 @@ const VehicleTable = ({ vehicles, drivers = [], onVehicleAdded }) => {
                   </TableCell>
                 </TableRow>
               ) : (
-                vehicles.map((vehicle) => (
+                filteredVehicles.map((vehicle) => (
                   <TableRow
                     key={vehicle.id}
                     hover
