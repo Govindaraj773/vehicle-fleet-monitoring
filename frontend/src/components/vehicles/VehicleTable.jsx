@@ -23,13 +23,18 @@ import {
   FormControl,
 } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 const VehicleTable = ({ vehicles, drivers = [], onVehicleAdded }) => {
   const navigate = useNavigate();
   const [openAddVehicle, setOpenAddVehicle] = useState(false);
   const [searchVehicle, setSearchVehicle] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  useEffect(() => {
+    setPage(1); // Reset to first page when search or filter changes
+  }, [searchVehicle, statusFilter]);
+  const [page, setPage] = useState(1);
+  const rowsPerPage = 10;
 
   // check if vehicle has assigned driver, if yes then filter out that driver from available drivers list
   const assignedDriverIds = new Set(
@@ -58,6 +63,14 @@ const VehicleTable = ({ vehicles, drivers = [], onVehicleAdded }) => {
 
     return matchesSearch && matchesStatus;
   });
+
+  // pagination logic
+  const totalPages = Math.ceil(filteredVehicles.length / rowsPerPage);
+
+  const paginatedVehicles = filteredVehicles.slice(
+    (page - 1) * rowsPerPage,
+    page * rowsPerPage,
+  );
 
   const [vehicleForm, setVehicleForm] = useState({
     vehicle_number: "",
@@ -207,11 +220,51 @@ const VehicleTable = ({ vehicles, drivers = [], onVehicleAdded }) => {
         fullWidth
         maxWidth="sm"
       >
-        <DialogTitle>Add New Vehicle</DialogTitle>
+        <DialogTitle
+          sx={{
+            backgroundColor: "#142D4E",
+            color: "#ffffff",
+            fontSize: 20,
+            fontWeight: 600,
+            py: 2,
+          }}
+        >
+          Add New Vehicle
+          <Typography
+            sx={{
+              color: "#cbd5e1",
+              fontSize: 12,
+              fontWeight: 400,
+              mt: 0.5,
+            }}
+          >
+            Register a new vehicle in your fleet
+          </Typography>
+        </DialogTitle>
 
-        <DialogContent>
-          <Stack spacing={2} sx={{ mt: 1 }}>
+        <DialogContent sx={{ p: 3 }}>
+          <Box
+            sx={{
+              mt: 1,
+              display: "grid",
+              gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
+              gap: 2,
+            }}
+          >
             <TextField
+              sx={{
+                "& .MuiOutlinedInput-root": {
+                  borderRadius: 2,
+                  backgroundColor: "#f8fafc",
+                },
+                "& .MuiInputLabel-root.Mui-focused": {
+                  color: "#2563eb",
+                },
+                "& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline":
+                  {
+                    borderColor: "#2563eb",
+                  },
+              }}
               label="Vehicle Number"
               name="vehicle_number"
               value={vehicleForm.vehicle_number}
@@ -222,6 +275,19 @@ const VehicleTable = ({ vehicles, drivers = [], onVehicleAdded }) => {
             />
 
             <TextField
+              sx={{
+                "& .MuiOutlinedInput-root": {
+                  borderRadius: 2,
+                  backgroundColor: "#f8fafc",
+                },
+                "& .MuiInputLabel-root.Mui-focused": {
+                  color: "#2563eb",
+                },
+                "& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline":
+                  {
+                    borderColor: "#2563eb",
+                  },
+              }}
               label="Vehicle Type"
               name="vehicle_type"
               value={vehicleForm.vehicle_type}
@@ -232,6 +298,19 @@ const VehicleTable = ({ vehicles, drivers = [], onVehicleAdded }) => {
             />
 
             <TextField
+              sx={{
+                "& .MuiOutlinedInput-root": {
+                  borderRadius: 2,
+                  backgroundColor: "#f8fafc",
+                },
+                "& .MuiInputLabel-root.Mui-focused": {
+                  color: "#2563eb",
+                },
+                "& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline":
+                  {
+                    borderColor: "#2563eb",
+                  },
+              }}
               label="Manufacturer"
               name="manufacturer"
               value={vehicleForm.manufacturer}
@@ -241,6 +320,19 @@ const VehicleTable = ({ vehicles, drivers = [], onVehicleAdded }) => {
             />
 
             <TextField
+              sx={{
+                "& .MuiOutlinedInput-root": {
+                  borderRadius: 2,
+                  backgroundColor: "#f8fafc",
+                },
+                "& .MuiInputLabel-root.Mui-focused": {
+                  color: "#2563eb",
+                },
+                "& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline":
+                  {
+                    borderColor: "#2563eb",
+                  },
+              }}
               label="Model"
               name="model"
               value={vehicleForm.model}
@@ -248,30 +340,55 @@ const VehicleTable = ({ vehicles, drivers = [], onVehicleAdded }) => {
               fullWidth
               placeholder="e.g. Prima 2024"
             />
-            <TextField
-              label="Manufacturing Year"
-              name="year"
-              type="number"
-              value={vehicleForm.year}
-              onChange={handleVehicleInputChange}
-              fullWidth
-              placeholder="e.g. 2024"
-              inputProps={{ min: 1990, max: new Date().getFullYear() }}
-            />
-            {/* <TextField
-              label="Speed Limit (km/h)"
-              name="speed_limit"
-              type="number"
-              value={vehicleForm.speed_limit}
-              onChange={handleVehicleInputChange}
-              fullWidth
-              required
-              inputProps={{ min: 1, max: 200 }}
-            /> */}
 
+            {/* Manufacturing Year from last 15 years */}
             <FormControl fullWidth>
-              <InputLabel id="driver-select-label">Assign Driver</InputLabel>
+              <InputLabel id="manufacturing-year-label">
+                Manufacturing Year
+              </InputLabel>
 
+              <Select
+                labelId="manufacturing-year-label"
+                name="year"
+                value={vehicleForm.year}
+                label="Manufacturing Year"
+                onChange={handleVehicleInputChange}
+                sx={{
+                  borderRadius: 2,
+                  backgroundColor: "#f8fafc",
+                  "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+                    borderColor: "#2563eb",
+                  },
+                }}
+              >
+                {Array.from(
+                  { length: 15 },
+                  (_, index) => new Date().getFullYear() - index,
+                ).map((year) => (
+                  <MenuItem key={year} value={year}>
+                    {year}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+
+            <FormControl
+              fullWidth
+              sx={{
+                "& .MuiOutlinedInput-root": {
+                  borderRadius: 2,
+                  backgroundColor: "#f8fafc",
+                },
+                "& .MuiInputLabel-root.Mui-focused": {
+                  color: "#2563eb",
+                },
+                "& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline":
+                  {
+                    borderColor: "#2563eb",
+                  },
+              }}
+            >
+              <InputLabel id="driver-select-label">Assign Driver</InputLabel>
               <Select
                 labelId="driver-select-label"
                 name="driver_id"
@@ -290,15 +407,35 @@ const VehicleTable = ({ vehicles, drivers = [], onVehicleAdded }) => {
                 ))}
               </Select>
             </FormControl>
-          </Stack>
+          </Box>
         </DialogContent>
 
-        <DialogActions sx={{ p: 2 }}>
+        <DialogActions
+          sx={{
+            px: 3,
+            py: 2,
+            borderTop: "1px solid #e2e8f0",
+            gap: 1,
+          }}
+        >
           <Button onClick={() => setOpenAddVehicle(false)} color="inherit">
             Cancel
           </Button>
 
-          <Button variant="contained" onClick={handleAddVehicle}>
+          <Button
+            variant="contained"
+            onClick={handleAddVehicle}
+            sx={{
+              backgroundColor: "#2563eb",
+              borderRadius: 2,
+              px: 3,
+              textTransform: "none",
+              fontWeight: 600,
+              "&:hover": {
+                backgroundColor: "#1d4ed8",
+              },
+            }}
+          >
             Add Vehicle
           </Button>
         </DialogActions>
@@ -372,7 +509,7 @@ const VehicleTable = ({ vehicles, drivers = [], onVehicleAdded }) => {
                   </TableCell>
                 </TableRow>
               ) : (
-                filteredVehicles.map((vehicle) => (
+                paginatedVehicles.map((vehicle) => (
                   <TableRow
                     key={vehicle.id}
                     hover
@@ -502,6 +639,39 @@ const VehicleTable = ({ vehicles, drivers = [], onVehicleAdded }) => {
             </TableBody>
           </Table>
         </TableContainer>
+
+        {/* Pagination */}
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "flex-end",
+            alignItems: "center",
+            gap: 2,
+            mt: 2,
+          }}
+        >
+          <Typography variant="body2" color="text.secondary">
+            Page {page} of {totalPages || 1}
+          </Typography>
+
+          <Button
+            variant="outlined"
+            size="small"
+            disabled={page === 1}
+            onClick={() => setPage((prev) => prev - 1)}
+          >
+            Previous
+          </Button>
+
+          <Button
+            variant="outlined"
+            size="small"
+            disabled={page >= totalPages}
+            onClick={() => setPage((prev) => prev + 1)}
+          >
+            Next
+          </Button>
+        </Box>
       </Box>
     </Box>
   );
