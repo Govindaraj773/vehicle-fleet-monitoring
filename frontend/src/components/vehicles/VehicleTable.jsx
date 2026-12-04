@@ -177,10 +177,21 @@ const VehicleTable = ({ vehicles, drivers = [], onVehicleAdded }) => {
             <MenuItem value="inactive">Inactive</MenuItem>
           </Select>
         </FormControl>
+        <Button
+          variant="outlined"
+          color="secondary"
+          onClick={() => {
+            setSearchVehicle("");
+            setStatusFilter("all");
+          }}
+          sx={{ textTransform: "none" }}
+        >
+          Clear Filters
+        </Button>
         ;
-        <Typography sx={{ color: "black", fontSize: 30, fontWeight: 600 }}>
+        {/* <Typography sx={{ color: "black", fontSize: 30, fontWeight: 600 }}>
           Vehicle List
-        </Typography>
+        </Typography> */}
         <Button
           variant="contained"
           onClick={() => setOpenAddVehicle(true)}
