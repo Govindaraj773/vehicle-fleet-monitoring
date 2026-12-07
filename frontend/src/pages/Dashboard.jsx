@@ -96,7 +96,24 @@ const stats = [
   },
 ];
 
-function Dashboard() {
+const Dashboard = () => {
+  const loggedInUser = JSON.parse(localStorage.getItem("user") || "{}");
+  const userName = loggedInUser.name || "Fleet Manager";
+  const userRole = loggedInUser.role
+    ? loggedInUser.role
+        .replace(/_/g, " ")
+        .replace(/\b\w/g, (char) => char.toUpperCase())
+    : "Administrator";
+
+  const userCredentials =
+    userName
+      .split(" ")
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((word) => word[0])
+      .join("")
+      .toUpperCase() || "FM";
+
   const navigate = useNavigate();
 
   const [summary, setSummary] = useState(null);
@@ -483,15 +500,15 @@ function Dashboard() {
                 fontSize: 13,
               }}
             >
-              FM
+              {userCredentials}
             </Avatar>
 
             <Box sx={{ display: { xs: "none", sm: "block" } }}>
               <Typography fontSize={12} fontWeight={700}>
-                Fleet Manager
+                {userName}
               </Typography>
               <Typography fontSize={10} color="#94a3b8">
-                Administrator
+                {userRole}
               </Typography>
             </Box>
           </Stack>
@@ -717,6 +734,6 @@ function Dashboard() {
       </Box>
     </Box>
   );
-}
+};
 
 export default Dashboard;
