@@ -17,6 +17,7 @@ import {
   Tooltip,
 } from "@mui/material";
 import { useNavigate } from "react-router-dom";
+import LogoutIcon from "@mui/icons-material/Logout";
 
 const navItems = [
   { label: "Dashboard", path: "/", icon: "▦" },
@@ -96,7 +97,7 @@ const stats = [
   },
 ];
 
-const Dashboard = () => {
+const Dashboard = ({ onLogout }) => {
   const loggedInUser = JSON.parse(localStorage.getItem("user") || "{}");
   const userName = loggedInUser.name || "Fleet Manager";
   const userRole = loggedInUser.role
@@ -503,13 +504,73 @@ const Dashboard = () => {
               {userCredentials}
             </Avatar>
 
-            <Box sx={{ display: { xs: "none", sm: "block" } }}>
-              <Typography fontSize={12} fontWeight={700}>
-                {userName}
-              </Typography>
-              <Typography fontSize={10} color="#94a3b8">
-                {userRole}
-              </Typography>
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 2,
+              }}
+            >
+              {/* USER DETAILS */}
+              <Box
+                sx={{
+                  display: { xs: "none", sm: "block" },
+                  minWidth: 0,
+                }}
+              >
+                <Typography
+                  fontSize={13}
+                  fontWeight={700}
+                  color="#1e293b"
+                  noWrap
+                >
+                  {userName}
+                </Typography>
+
+                <Typography
+                  fontSize={6}
+                  fontWeight={500}
+                  color="#94a3b8"
+                  mt={0.3}
+                  letterSpacing={0.3}
+                >
+                  {userRole}
+                </Typography>
+              </Box>
+
+              {/* LOGOUT BUTTON */}
+              <Tooltip title="Logout">
+                <Button
+                  onClick={onLogout}
+                  startIcon={<LogoutIcon />}
+                  variant="outlined"
+                  size="small"
+                  sx={{
+                    color: "#dc2626",
+                    borderColor: "#fecaca",
+                    bgcolor: "#ffffff",
+                    textTransform: "none",
+                    fontWeight: 600,
+                    fontSize: 12,
+                    borderRadius: 2,
+                    px: { xs: 1, sm: 1.5 },
+                    py: 0.8,
+                    minWidth: { xs: 38, sm: "auto" },
+                    "&:hover": {
+                      bgcolor: "#fef2f2",
+                      borderColor: "#f87171",
+                    },
+                    "& .MuiButton-startIcon": {
+                      mr: { xs: 0, sm: 0.8 },
+                      ml: 0,
+                    },
+                  }}
+                >
+                  <Box sx={{ display: { xs: "none", sm: "block" } }}>
+                    Logout
+                  </Box>
+                </Button>
+              </Tooltip>
             </Box>
           </Stack>
         </Box>

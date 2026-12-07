@@ -62,6 +62,7 @@ function App() {
     return () => clearTimeout(timeoutId);
   }, []);
 
+  // Handle login and update the state accordingly.
   const handleLogin = () => {
     const token = localStorage.getItem("token");
     const expiryTime = token ? getTokenExpiry(token) : null;
@@ -74,6 +75,13 @@ function App() {
     }
   };
 
+  // Handle logout and update the state accordingly.
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    setIsLoggedIn(false);
+  };
+
   // Prevent the dashboard from rendering before auth is checked.
   if (isLoggedIn === null) {
     return <div>Checking authentication...</div>;
@@ -83,7 +91,7 @@ function App() {
     <BrowserRouter>
       {isLoggedIn ? (
         <Routes>
-          <Route path="/" element={<Dashboard />} />
+          <Route path="/" element={<Dashboard onLogout={handleLogout} />} />
           <Route path="/vehicles" element={<Vehicles />} />
           <Route path="/vehicles/:id" element={<VehicleDetails />} />
           <Route path="/alerts" element={<Alerts />} />
