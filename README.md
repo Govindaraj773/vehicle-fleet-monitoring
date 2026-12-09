@@ -7,6 +7,7 @@ The system helps fleet managers track vehicle status, monitor operational activi
 ## 🚀 Features
 
 ### 1. Authentication & Authorization
+
 - User registration and login.
 - JWT-based authentication.
 - Password hashing using bcrypt.
@@ -14,6 +15,7 @@ The system helps fleet managers track vehicle status, monitor operational activi
 - Role-based access structure.
 
 ### 2. Dashboard
+
 - Overview of total vehicles.
 - Active and offline vehicle statistics.
 - Total drivers and driver availability.
@@ -22,6 +24,7 @@ The system helps fleet managers track vehicle status, monitor operational activi
 - Centralized fleet monitoring.
 
 ### 3. Vehicle Management
+
 - Add new vehicles.
 - View vehicle details.
 - Update vehicle information.
@@ -32,6 +35,7 @@ The system helps fleet managers track vehicle status, monitor operational activi
 - Configure vehicle speed limits.
 
 ### 4. Driver Management
+
 - Add, view, update, and delete drivers.
 - Driver information management.
 - Driving licence validation.
@@ -40,6 +44,7 @@ The system helps fleet managers track vehicle status, monitor operational activi
 - Search and filter driver records.
 
 ### 5. Vehicle Telemetry Monitoring
+
 - Monitor vehicle location (latitude and longitude).
 - Track vehicle speed.
 - Monitor fuel levels.
@@ -49,6 +54,7 @@ The system helps fleet managers track vehicle status, monitor operational activi
 - Track odometer readings.
 
 ### 6. Trip Management
+
 - Monitor vehicle trips.
 - Track trip status.
 - View trip details.
@@ -56,9 +62,11 @@ The system helps fleet managers track vehicle status, monitor operational activi
 - Track completed and active trips.
 
 ### 7. Automated Alert Management
+
 The system identifies potential vehicle issues based on configured monitoring thresholds.
 
 Supported alert conditions include:
+
 - Overspeed detection.
 - Low fuel level.
 - Low battery voltage.
@@ -68,16 +76,16 @@ Supported alert conditions include:
 
 ## 🛠️ Technology Stack
 
-| Category | Technologies |
-|---|---|
-| Frontend | React.js, Vite |
-| UI Framework | Material UI (MUI) |
-| Backend | Node.js, Express.js |
-| Database | PostgreSQL |
-| Authentication | JWT, bcryptjs |
-| API Communication | REST APIs |
+| Category          | Technologies                |
+| ----------------- | --------------------------- |
+| Frontend          | React.js, Vite              |
+| UI Framework      | Material UI (MUI)           |
+| Backend           | Node.js, Express.js         |
+| Database          | PostgreSQL                  |
+| Authentication    | JWT, bcryptjs               |
+| API Communication | REST APIs                   |
 | Development Tools | VS Code, Postman, pgAdmin 4 |
-| Version Control | Git, GitHub |
+| Version Control   | Git, GitHub                 |
 
 ## 🏗️ Project Architecture
 
@@ -260,5 +268,4 @@ Full Stack Developer
 
 ---
 
-*Developed as a full-stack portfolio project to demonstrate frontend development, backend engineering, database management, authentication, and system design.*
-
+_Developed as a full-stack portfolio project to demonstrate frontend development, backend engineering, database management, authentication, and system design._
